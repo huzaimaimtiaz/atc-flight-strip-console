@@ -1,0 +1,54 @@
+# Assignment 3: containerized deployment brought up by the Jenkins build stage.
+#
+#   web  container port 80 -> host port 8300   (http://<EC2-public-IP>:8300)
+#   db   MySQL 8.0, reachable only on the private compose network
+#
+# The deployment is kept down until a push to this repository triggers the
+# Jenkins pipeline, whose build stage runs `docker compose up -d --build`.
+
+name: atc-a3
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: atc-a3-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "Root_2026"
+      MYSQL_DATABASE: "atcdb"
+      MYSQL_USER: "atcapp"
+      MYSQL_PASSWORD: "Atcapp_2026"
+    volumes:
+      - atc_a3_db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-pRoot_2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  web:
+    build: .
+    image: atc-flight-strip-console:latest
+    container_name: atc-a3-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_NAME: "atcdb"
+      DB_USER: "atcapp"
+      DB_PASS: "Atcapp_2026"
+      APP_PART: "Assignment 3 (built and brought up by the Jenkins pipeline)"
+    ports:
+      - "8300:80"
+
+networks:
+  default:
+    name: atc-a3-net
+
+volumes:
+  atc_a3_db_data:
