@@ -20,6 +20,9 @@ to this repository (GitHub webhook):
 
 `infra/ec2-user-data.sh` sets up the EC2 server (Docker, Jenkins as code).
 
+Jenkins: http://13.204.67.60:8080/job/atc-flight-strip-pipeline/  
+Application (after a push triggers the pipeline): http://13.204.67.60:8300/
+
 ## Run locally
 
 ```bash
