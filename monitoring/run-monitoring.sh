@@ -8,8 +8,10 @@ docker network create monitoring 2>/dev/null || true
 docker volume create prometheus-data >/dev/null
 docker volume create grafana-data >/dev/null
 
+# Host network: probes from the Docker bridge to a K3s NodePort lose their
+# first SYN (Docker and K3s iptables rules clash), adding a 1 s retransmit.
 docker run -d --name blackbox --restart unless-stopped \
-  --network monitoring -p 9115:9115 \
+  --network host \
   prom/blackbox-exporter:latest
 
 docker run -d --name alertmanager --restart unless-stopped \

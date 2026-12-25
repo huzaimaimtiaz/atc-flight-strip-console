@@ -42,7 +42,7 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox:9115
+        replacement: 172.31.10.99:9115  # Blackbox exporter (host network on the master)
 
   # Database server, probed over TCP (accepts connections).
   - job_name: blackbox-tcp
@@ -57,4 +57,4 @@ scrape_configs:
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
-        replacement: blackbox:9115
+        replacement: 172.31.10.99:9115  # Blackbox exporter (host network on the master)
