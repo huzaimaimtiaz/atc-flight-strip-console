@@ -1,0 +1,14 @@
+# Persistent storage for MySQL (k3s local-path storage class).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: atc-db-pvc
+  labels:
+    app: atc-db
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

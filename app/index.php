@@ -1,4 +1,14 @@
 <?php
+// Assignment 4: the home page waits RESPONSE_DELAY seconds before responding.
+// The value comes from the RESPONSE_DELAY file at the root of the repository,
+// which the Dockerfile copies into the image, so a push that changes it is
+// delivered to the cluster by the Jenkins pipeline.
+$delayFile = '/var/www/RESPONSE_DELAY';
+$responseDelay = is_readable($delayFile) ? (float) trim((string) file_get_contents($delayFile)) : 0.0;
+if ($responseDelay > 0) {
+    usleep((int) round(min($responseDelay, 30) * 1000000));
+}
+
 session_start();
 require __DIR__ . '/db.php';
 

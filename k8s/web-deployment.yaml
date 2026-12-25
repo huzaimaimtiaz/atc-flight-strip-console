@@ -1,0 +1,57 @@
+# Web server: PHP 8.2 + Apache image with the application code baked in,
+# pulled from Docker Hub. The Jenkins pipeline rolls out new tags with
+# kubectl set image.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-server
+  labels:
+    app: atc-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: atc-web
+  template:
+    metadata:
+      labels:
+        app: atc-web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: atc-web
+      containers:
+        - name: web
+          image: huzaimaimtiaz/atc-flight-strip-console:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_HOST
+              value: "db-service"
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_NAME
+              value: "atcdb"
+            - name: DB_USER
+              value: "atcapp"
+            - name: DB_PASS
+              value: "Atcapp_2026"
+            - name: APP_PART
+              value: "Assignment 4 (K3s cluster, deployed by Jenkins)"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 300m
+          # TCP readiness check, so a RESPONSE_DELAY on the home page does
+          # not mark the pods unready.
+          readinessProbe:
+            tcpSocket:
+              port: 80
+            periodSeconds: 5

@@ -8,6 +8,9 @@ RUN docker-php-ext-install pdo pdo_mysql \
 # Application code is copied into the image at build time.
 COPY app/ /var/www/html/
 
+# Home page delay in seconds (Assignment 4, Part-III).
+COPY RESPONSE_DELAY /var/www/RESPONSE_DELAY
+
 RUN chown -R www-data:www-data /var/www/html
 
 EXPOSE 80

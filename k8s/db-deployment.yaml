@@ -1,0 +1,54 @@
+# Database server: MySQL 8.0 with its data on a Persistent Volume Claim.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db-server
+  labels:
+    app: atc-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: atc-db
+  template:
+    metadata:
+      labels:
+        app: atc-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "Root_2026"
+            - name: MYSQL_DATABASE
+              value: "atcdb"
+            - name: MYSQL_USER
+              value: "atcapp"
+            - name: MYSQL_PASSWORD
+              value: "Atcapp_2026"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/mysql
+            - name: db-init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: db-data
+          persistentVolumeClaim:
+            claimName: atc-db-pvc
+        - name: db-init
+          configMap:
+            name: atc-db-init
