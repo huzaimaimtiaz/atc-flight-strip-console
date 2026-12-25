@@ -17,5 +17,5 @@ route:
 receivers:
   - name: email
     email_configs:
-      - to: "huzaimaimtiaz2@gmail.com"
+      - to: "qasimalik@gmail.com"
         send_resolved: true
